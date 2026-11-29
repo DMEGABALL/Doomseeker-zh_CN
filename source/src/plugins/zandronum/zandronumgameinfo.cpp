@@ -23,6 +23,7 @@
 #include "zandronumgameinfo.h"
 
 #include <QDebug>
+#include <QHash>
 #include <QVector>
 
 namespace
@@ -30,6 +31,7 @@ namespace
 GameMode findByZandronumEnglishName(const QString &name)
 {
 	static QVector<QString> englishNames;
+	static QHash<QString, int> alternateNames;
 	if (englishNames.isEmpty())
 	{
 		englishNames
@@ -50,6 +52,28 @@ GameMode findByZandronumEnglishName(const QString &name)
 			<< "Skulltag"
 			<< "Domination"
 		;
+
+		// Newer Zandronum versions and some mods send alternative names
+		// through SQF2_GAMEMODE_NAME. Map them onto the canonical list
+		// above so they get translated as well.
+		alternateNames.insert("co-op", 0);
+		alternateNames.insert("coop", 0);
+		alternateNames.insert("survival co-op", 1);
+		alternateNames.insert("survival coop", 1);
+		alternateNames.insert("invasion co-op", 2);
+		alternateNames.insert("invasion coop", 2);
+		alternateNames.insert("lms", 7);
+		alternateNames.insert("team lms", 8);
+	}
+
+	const int alternateIndex = alternateNames.value(name.toLower(), -1);
+	if (alternateIndex >= 0)
+	{
+		const QList<GameMode> gameModes = ZandronumGameInfo::gameModes();
+		if (alternateIndex < gameModes.size())
+		{
+			return gameModes[alternateIndex];
+		}
 	}
 
 	for (int i = 0; i < englishNames.size(); ++i)

@@ -96,34 +96,40 @@ QString Player::nameColorTagsStripped() const
 	QString ret;
 	for (int i = 0; i < d->name.length(); ++i)
 	{
-		if (d->name[i] < QChar(32) || d->name[i] > QChar(126))
+		const QChar c = d->name[i];
+		if (c == ESCAPE_COLOR_CHAR)
 		{
 			// Strip on \c.
-			// Removing the control characters is still a good idea though.
-			if (d->name[i] == ESCAPE_COLOR_CHAR)
+			// Find out what exactly needs to be removed. Either
+			// it will be just one character, a bracket-enclosed
+			// range or nothing if sequence is invalid.
+			int colorCodeIdx = i + 1;
+			bool range = false;
+			for (; colorCodeIdx < d->name.length(); ++colorCodeIdx)
 			{
-				// Find out what exactly needs to be removed. Either
-				// it will be just one character, a bracket-enclosed
-				// range or nothing if sequence is invalid.
-				int colorCodeIdx = i + 1;
-				bool range = false;
-				for (; colorCodeIdx < d->name.length(); ++colorCodeIdx)
-				{
-					QChar symbol = d->name[colorCodeIdx];
-					if (symbol == '[')
-						range = true;
-					else if ((range && symbol == ']') || !range)
-						break;
-				}
-				if (range && colorCodeIdx >= d->name.length())
-					++i; // We didn't find range end.
-				else
-					i = colorCodeIdx;
+				QChar symbol = d->name[colorCodeIdx];
+				if (symbol == '[')
+					range = true;
+				else if ((range && symbol == ']') || !range)
+					break;
 			}
+			if (range && colorCodeIdx >= d->name.length())
+				++i; // We didn't find range end.
+			else
+				i = colorCodeIdx;
 			continue;
 		}
 
-		ret += d->name[i];
+		// Keep printable Unicode characters (e.g. CJK player names) but
+		// drop control and invisible formatting characters.
+		if (c < QChar(32) || c == QChar(127)
+			|| c.category() == QChar::Other_Control
+			|| c.category() == QChar::Other_Format)
+		{
+			continue;
+		}
+
+		ret += c;
 	}
 	return ret;
 }
@@ -133,9 +139,16 @@ QString Player::nameFormatted() const
 	QString ret;
 	for (const auto &c : d->name)
 	{
-		// cut out bad characters
-		if ((c < QChar(32) || c > QChar(126)) && c != ESCAPE_COLOR_CHAR)
+		// Keep printable Unicode characters (e.g. CJK player names) but
+		// drop control and invisible formatting characters. The color
+		// escape is kept so that Strings::colorizeString() can parse it.
+		if (c != ESCAPE_COLOR_CHAR
+			&& (c < QChar(32) || c == QChar(127)
+				|| c.category() == QChar::Other_Control
+				|| c.category() == QChar::Other_Format))
+		{
 			continue;
+		}
 
 		switch (c.toLatin1())
 		{

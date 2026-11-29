@@ -698,7 +698,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../createserverdialogpages/flagspage.ui" line="1283"/>
         <source>LMS</source>
-        <translation>LMS</translation>
+        <translation>最后生还者 (LMS)</translation>
     </message>
     <message>
         <location filename="../createserverdialogpages/flagspage.ui" line="1291"/>
@@ -3136,12 +3136,12 @@ Doomseeker can still install the game there if you want.</source>
     <message>
         <location filename="../zandronumgameinfo.cpp" line="141"/>
         <source>LMS</source>
-        <translation>LMS</translation>
+        <translation>最后生还者 (LMS)</translation>
     </message>
     <message>
         <location filename="../zandronumgameinfo.cpp" line="142"/>
         <source>Team LMS</source>
-        <translation>团队 LMS</translation>
+        <translation>团队最后生还者 (Team LMS)</translation>
     </message>
     <message>
         <location filename="../zandronumgameinfo.cpp" line="143"/>

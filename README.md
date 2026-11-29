@@ -18,11 +18,19 @@
 - **中英双语**：按钮、菜单、标签页、复选框、短标签等显示为 `加入 (Join)`；表格列标题、长句、日志、错误等只保留中文，保证不截断。
 - **完整覆盖**：主程序 1432 条 + Zandronum 631 + Zandronumq 445 + SRB2 36 + Odamex 26 + Turok 2 16 + Chocolate Doom 7。
 - **格式安全**：`%1`、`%n` 等占位符、HTML 标签、首尾空白、快捷键均与原文一致。
-- **已验证**：使用 MSYS2 + MinGW-w64 + Qt 6.12 完整编译运行，界面、日志、插件翻译均正常；Qt 5.15 / Qt 6 均可构建。
+- **已验证**：使用 MSYS2 UCRT64 + Qt 6.12.1 完整编译运行，界面、日志、插件翻译均正常；Qt 5.15 / Qt 6 均可构建。
+
+## 更新记录
+
+### 1.5.3.1
+
+- 修复中文玩家昵称在服务器玩家预览、玩家列表中显示空白的问题。
+- 修复 Zandronum 服务器上报的 `Survival Co-op`、`Co-op`、`Invasion Co-op` 等游戏模式未翻译的问题。
+- 补全 `LMS` / `Team LMS` 的中文翻译。
 
 ## 下载与使用
 
-**便携版（Windows x64）**：下载 `Doomseeker-zh_CN-1.5.3-win64-portable.zip`，解压后双击 `doomseeker.exe`。
+**便携版（Windows x64）**：下载 `Doomseeker-zh_CN-1.5.3.1-win64-portable.zip`，解压后双击 `doomseeker.exe`。
 中文系统会自动使用中文；也可在 `选项 → 配置 → 外观 → 语言` 中选择"简体中文"。
 
 **已有安装**：将 `source/src/core/translations/translations.def` 与编译好的 `*.qm` 放入安装目录的 `translations/`（或直接使用 Releases 中的便携版）。
@@ -60,13 +68,15 @@ source/                   完整源码（已集成汉化）
 3. 各插件 `CMakeLists.txt`：加入各自的 `*_zh_CN.ts`
 4. `src/core/translations/translations.def`：新增 `CHN;zh_CN;简体中文`
 5. 修复无 `.git` 源码包构建时 `gitinfo.h` 为空导致的编译失败
+6. `src/core/serverapi/player.cpp`：玩家名过滤改为保留可打印 Unicode，中文昵称不再被丢弃
+7. `src/plugins/zandronum/zandronumgameinfo.cpp`：补充 `Survival Co-op`、`Co-op`、`LMS` 等服务器上报模式名的映射
 
 ## 版本与命名
 
-源码目录：`Doomseeker-zh_CN-<上游版本>`，当前为 `1.5.3`。
+源码目录：`Doomseeker-zh_CN-<上游版本>`，当前为 `1.5.3`；本地修订版本为 `1.5.3.1`。
 
-本体压缩包：`Doomseeker-zh_CN-<上游版本>-<平台>-<类型>.zip`，例如 `Doomseeker-zh_CN-1.5.3-win64-portable.zip`。
-仅本地化内容更新时，在上游版本后追加修订号（如 `1.5.3.1`）。
+本体压缩包：`Doomseeker-zh_CN-<版本>-<平台>-<类型>.zip`，例如 `Doomseeker-zh_CN-1.5.3.1-win64-portable.zip`。
+仅本地化或修复内容更新时，在上游版本后追加修订号（如 `1.5.3.1`、`1.5.3.2`）。
 
 ## 协议与致谢
 
@@ -77,4 +87,4 @@ source/                   完整源码（已集成汉化）
 ## 说明
 
 - 上游默认不构建 SRB2 插件（`BUILD_LEGACY_PLUGINS=OFF`），便携版不含该引擎插件；其翻译文件仍已提供。
-- 服务器名、玩家昵称、聊天内容等运行时数据不属于界面文本，不会被翻译。
+- 服务器名、玩家昵称、聊天内容等运行时数据不属于界面文本，不会被翻译；其中的中文会原样正常显示。

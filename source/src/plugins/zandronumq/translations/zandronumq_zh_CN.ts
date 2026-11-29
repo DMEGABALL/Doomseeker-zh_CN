@@ -1468,12 +1468,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../zandronumqgameinfo.cpp" line="86"/>
         <source>LMS</source>
-        <translation>最后生存 (LMS)</translation>
+        <translation>最后生还者 (LMS)</translation>
     </message>
     <message>
         <location filename="../zandronumqgameinfo.cpp" line="87"/>
         <source>Team LMS</source>
-        <translation>团队最后生存 (Team LMS)</translation>
+        <translation>团队最后生还者 (Team LMS)</translation>
     </message>
     <message>
         <location filename="../zandronumqgameinfo.cpp" line="88"/>
