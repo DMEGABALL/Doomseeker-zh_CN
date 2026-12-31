@@ -22,6 +22,10 @@
 
 ## 更新记录
 
+### 1.5.3.2
+
+- 修复服务器 WAD / IWAD 列表中的中文文件名乱码：部分服务器（如 Zandronum 中文版）以 GBK 发送文件名，现支持 UTF-8 与 GBK / GB18030 自动识别。
+
 ### 1.5.3.1
 
 - 修复中文玩家昵称在服务器玩家预览、玩家列表中显示空白的问题。
@@ -30,7 +34,7 @@
 
 ## 下载与使用
 
-**便携版（Windows x64）**：下载 `Doomseeker-zh_CN-1.5.3.1-win64-portable.zip`，解压后双击 `doomseeker.exe`。
+**便携版（Windows x64）**：下载 `Doomseeker-zh_CN-1.5.3.2-win64-portable.zip`，解压后双击 `doomseeker.exe`。
 中文系统会自动使用中文；也可在 `选项 → 配置 → 外观 → 语言` 中选择"简体中文"。
 
 **已有安装**：将 `source/src/core/translations/translations.def` 与编译好的 `*.qm` 放入安装目录的 `translations/`（或直接使用 Releases 中的便携版）。
@@ -70,12 +74,13 @@ source/                   完整源码（已集成汉化）
 5. 修复无 `.git` 源码包构建时 `gitinfo.h` 为空导致的编译失败
 6. `src/core/serverapi/player.cpp`：玩家名过滤改为保留可打印 Unicode，中文昵称不再被丢弃
 7. `src/plugins/zandronum/zandronumgameinfo.cpp`：补充 `Survival Co-op`、`Co-op`、`LMS` 等服务器上报模式名的映射
+8. `src/core/strings.cpp`、`datastreamoperatorwrapper.cpp`：服务器字符串按 UTF-8 → GBK/GB18030 → 本地编码依次解码，修复中文 WAD/IWAD 文件名乱码
 
 ## 版本与命名
 
-源码目录：`Doomseeker-zh_CN-<上游版本>`，当前为 `1.5.3`；本地修订版本为 `1.5.3.1`。
+源码目录：`Doomseeker-zh_CN-<上游版本>`，当前为 `1.5.3`；本地修订版本为 `1.5.3.2`。
 
-本体压缩包：`Doomseeker-zh_CN-<版本>-<平台>-<类型>.zip`，例如 `Doomseeker-zh_CN-1.5.3.1-win64-portable.zip`。
+本体压缩包：`Doomseeker-zh_CN-<版本>-<平台>-<类型>.zip`，例如 `Doomseeker-zh_CN-1.5.3.2-win64-portable.zip`。
 仅本地化或修复内容更新时，在上游版本后追加修订号（如 `1.5.3.1`、`1.5.3.2`）。
 
 ## 协议与致谢

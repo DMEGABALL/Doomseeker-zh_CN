@@ -3,7 +3,7 @@
 本项目的汉化部分（翻译文件、构建集成改动）以 **GNU LGPL v2.1-or-later** 发布。
 源码目录中的 Doomseeker 代码版权归其原作者所有，同样遵循 LGPL v2.1-or-later，详见 `LICENSE`。
 
-便携版（Doomseeker-zh_CN-1.5.3.1-win64-portable.zip）包含以下未修改的第三方运行库，
+便携版（Doomseeker-zh_CN-1.5.3.2-win64-portable.zip）包含以下未修改的第三方运行库，
 其版权与许可证归各自作者所有。所有 DLL 均可由用户自行替换为兼容版本。
 
 ## 主要组件

@@ -128,6 +128,16 @@ class MAIN_EXPORT Strings
 		 */
 		static QString formatTime(float seconds);
 
+		/**
+		 * @brief Decodes a string received from a game server.
+		 *
+		 * Servers normally send UTF-8, but some (notably Zandronum on
+		 * Chinese Windows) send file names in the local ANSI code page
+		 * (GBK/CP936). Valid UTF-8 is decoded as UTF-8; otherwise GBK,
+		 * GB18030 and finally the system local 8-bit codec are tried.
+		 */
+		static QString fromServerEncoding(const QByteArray &bytes);
+
 		static bool isCharOnCharList(char c, const QString& charList);
 
 		/**

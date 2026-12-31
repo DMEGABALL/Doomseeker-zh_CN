@@ -149,14 +149,9 @@ QByteArray DataStreamOperatorWrapper::readRawMaxUntilByte(char stopByte, qint64 
 QString DataStreamOperatorWrapper::readUtf8CString()
 {
 	auto raw = readRawUntilByte('\0');
-	// Qt6 no longer strips the null terminator when converting from QByteArray
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-	if (raw.isEmpty())
-		return {};
-	if (raw.back() == '\0')
-		return QString::fromUtf8(QByteArrayView(raw).chopped(1));
-#endif
-	return QString::fromUtf8(raw);
+	if (!raw.isEmpty() && raw.back() == '\0')
+		raw.chop(1);
+	return Strings::fromServerEncoding(raw);
 }
 
 qint64 DataStreamOperatorWrapper::remaining() const

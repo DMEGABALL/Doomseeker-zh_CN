@@ -38,6 +38,95 @@
 #include <QStringList>
 #include <QUrl>
 
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
+
+namespace
+{
+bool isValidUtf8(const QByteArray &bytes)
+{
+	const unsigned char *data = reinterpret_cast<const unsigned char *>(bytes.constData());
+	const int size = bytes.size();
+	int i = 0;
+	while (i < size)
+	{
+		const unsigned char first = data[i];
+		if (first < 0x80)
+		{
+			++i;
+			continue;
+		}
+
+		int extraBytes;
+		unsigned int codePoint;
+		if ((first & 0xE0) == 0xC0)
+		{
+			if (first < 0xC2) // Overlong sequence.
+				return false;
+			extraBytes = 1;
+			codePoint = first & 0x1F;
+		}
+		else if ((first & 0xF0) == 0xE0)
+		{
+			extraBytes = 2;
+			codePoint = first & 0x0F;
+		}
+		else if ((first & 0xF8) == 0xF0)
+		{
+			if (first > 0xF4)
+				return false;
+			extraBytes = 3;
+			codePoint = first & 0x07;
+		}
+		else
+		{
+			return false;
+		}
+
+		if (i + extraBytes >= size)
+			return false;
+		for (int j = 1; j <= extraBytes; ++j)
+		{
+			const unsigned char next = data[i + j];
+			if ((next & 0xC0) != 0x80)
+				return false;
+			codePoint = (codePoint << 6) | (next & 0x3F);
+		}
+
+		if (extraBytes == 2
+			&& (codePoint < 0x800 || (codePoint >= 0xD800 && codePoint <= 0xDFFF)))
+		{
+			return false;
+		}
+		if (extraBytes == 3 && (codePoint < 0x10000 || codePoint > 0x10FFFF))
+			return false;
+
+		i += extraBytes + 1;
+	}
+	return true;
+}
+
+#ifdef Q_OS_WIN
+QString decodeCodePage(const QByteArray &bytes, UINT codePage)
+{
+	if (bytes.isEmpty())
+		return QString();
+	const int length = MultiByteToWideChar(codePage, MB_ERR_INVALID_CHARS,
+		bytes.constData(), bytes.size(), nullptr, 0);
+	if (length <= 0)
+		return QString();
+	QString result;
+	result.resize(length);
+	const int written = MultiByteToWideChar(codePage, MB_ERR_INVALID_CHARS,
+		bytes.constData(), bytes.size(), reinterpret_cast<wchar_t *>(result.data()), length);
+	if (written != length)
+		return QString();
+	return result;
+}
+#endif
+}
+
 const char Strings::RANDOM_CHAR_POOL[RANDOM_CHAR_POOL_SIZE] =
 {
 	'a', 'b', 'c', 'd', 'e', 'f', 'g',
@@ -47,6 +136,30 @@ const char Strings::RANDOM_CHAR_POOL[RANDOM_CHAR_POOL_SIZE] =
 	'2', '3', '4', '5', '6', '7', '8',
 	'9'
 };
+
+QString Strings::fromServerEncoding(const QByteArray &bytes)
+{
+	if (bytes.isEmpty())
+		return QString();
+	if (isValidUtf8(bytes))
+		return QString::fromUtf8(bytes);
+
+#ifdef Q_OS_WIN
+	// Zandronum servers on Chinese Windows send non-ASCII PWAD/IWAD file
+	// names in the ANSI code page (GBK/CP936) instead of UTF-8.
+	QString decoded = decodeCodePage(bytes, 936);
+	if (!decoded.isEmpty())
+		return decoded;
+	decoded = decodeCodePage(bytes, 54936);
+	if (!decoded.isEmpty())
+		return decoded;
+#endif
+
+	const QString local = QString::fromLocal8Bit(bytes);
+	if (!local.contains(QChar::ReplacementCharacter))
+		return local;
+	return QString::fromLatin1(bytes);
+}
 
 QString Strings::colorizeString(const QString &str, int current)
 {
